@@ -88,3 +88,34 @@ button{cursor:pointer}
 .floating-menu{position:absolute;top:14px;left:12px;z-index:4;background:#171b29}
 @media(max-width:760px){.sidebar{position:absolute;inset:0 auto 0 0;width:270px;box-shadow:20px 0 70px #0008}.sidebar-closed{transform:translateX(-100%);width:270px;padding:22px 15px 14px;border-right:1px solid var(--line)}.topbar{height:58px;padding:0 15px 0 13px}.topbar-left{gap:8px}.mobile-brand{display:flex;margin-left:39px}.floating-menu{top:11px;left:10px}.model-select{font-size:10px;padding:7px 8px}.top-settings{padding:8px}.top-settings span{display:none}.conversation{padding:25px 17px 12px}.welcome h1{font-size:42px}.welcome>p{font-size:12px}.prompt-grid{gap:8px}.prompt-card{padding:12px;min-height:91px}.composer-area{width:calc(100% - 28px);padding-bottom:12px}.composer-hint{display:none}.messages-wrap{padding-top:5px}}
 @media(max-width:390px){.welcome h1{font-size:36px}.prompt-card small{font-size:9px}.prompt-card{min-height:88px}.eyebrow{font-size:8px}}
+
+
+/* Generated image and image-generation mode */
+.generated-image {
+  display: block;
+  width: min(100%, 640px);
+  height: auto;
+  margin-top: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+}
+.image-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted, #8b8b98);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  transition: .2s ease;
+}
+.image-mode-btn:hover,
+.image-mode-active {
+  color: var(--accent, #a78bfa);
+  border-color: var(--accent, #a78bfa);
+  background: rgba(139,92,246,.10);
+}
