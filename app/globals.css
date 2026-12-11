@@ -119,3 +119,31 @@ button{cursor:pointer}
   border-color: var(--accent, #a78bfa);
   background: rgba(139,92,246,.10);
 }
+
+
+/* Generated image download action */
+.generated-image-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.download-image-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid rgba(169,158,255,.28);
+  border-radius: 9px;
+  background: rgba(142,128,255,.10);
+  color: #c9c1ff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: .2s ease;
+}
+.download-image-btn:hover {
+  background: rgba(142,128,255,.20);
+  border-color: rgba(169,158,255,.55);
+  color: #fff;
+}
