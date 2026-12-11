@@ -59,7 +59,7 @@ export async function POST(request) {
   try {
     const body = await request.json();
     const requestedMode = body.mode || "auto";
-    const imageRequest = /\\b(generate|create|make|draw|design|render|paint|illustrate)\\b.{0,80}\\b(image|picture|photo|art|artwork|illustration|logo|wallpaper|poster|banner|icon)\\b|\\b(image|picture|photo|artwork|illustration|logo|wallpaper|poster|banner)\\b.{0,80}\\b(generate|create|make|draw|design|render)\\b/i.test(String(body.prompt || ""));
+const imageRequest = /\b(generate|create|make|draw|design|render|paint|illustrate)\b/i.test(String(body.prompt || "")) && /\b(image|picture|photo|art|artwork|illustration|logo|wallpaper|poster|banner|icon)\b/i.test(String(body.prompt || ""));
     const mode = requestedMode === "combined" || (requestedMode === "auto" && imageRequest) ? "combined" : "chat";
     const prompt = String(body.prompt || "").trim().slice(0, 2048);
     const messages = Array.isArray(body.messages) ? body.messages : [];
