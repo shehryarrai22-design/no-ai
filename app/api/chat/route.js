@@ -2,39 +2,50 @@ export const runtime = "nodejs";
 
 export async function POST(request) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return Response.json({ error: "Gemini API key is not configured. Add GEMINI_API_KEY in Vercel Project Settings → Environment Variables." }, { status: 500 });
-    }
-
     const body = await request.json();
     const mode = body.mode === "image" ? "image" : "chat";
 
     if (mode === "image") {
-      const prompt = String(body.prompt || "").trim().slice(0, 4000);
+      const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+      const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+      if (!accountId || !apiToken) {
+        return Response.json({ error: "Cloudflare is not configured. Add CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel Environment Variables." }, { status: 500 });
+      }
+
+      const prompt = String(body.prompt || "").trim().slice(0, 2048);
       if (!prompt) return Response.json({ error: "Describe the image you want to create." }, { status: 400 });
 
       const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: "Generate an image based on this description. Return an actual image, not only a written description. Image description: " + prompt }] }],
-            generationConfig: { responseModalities: ["TEXT", "IMAGE"] }
-          })
+          headers: {
+            "Authorization": `Bearer ${apiToken}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ prompt, steps: 4 })
         }
       );
 
       const data = await response.json();
-      if (!response.ok) {
-        return Response.json({ error: data?.error?.message || "Gemini could not generate the image." }, { status: response.status });
+      const imageData = data?.result?.image;
+      if (!response.ok || !imageData) {
+        const cloudflareError = data?.errors?.map((item) => item.message).filter(Boolean).join("; ");
+        return Response.json(
+          { error: cloudflareError || data?.message || "Cloudflare could not generate the image. Check your Workers AI token and daily allowance." },
+          { status: response.ok ? 502 : response.status }
+        );
       }
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const imagePart = parts.find((part) => part.inlineData?.data);
-      const reply = parts.map((part) => part.text || "").filter(Boolean).join("\n").trim();
-      if (!imagePart) return Response.json({ error: reply || "Gemini did not return an image. Please try a different prompt." }, { status: 502 });
-      return Response.json({ reply: reply || "Your image is ready.", image: { mimeType: imagePart.inlineData.mimeType || "image/png", data: imagePart.inlineData.data } });
+
+      return Response.json({
+        reply: "Your image is ready.",
+        image: { mimeType: "image/jpeg", data: imageData }
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      return Response.json({ error: "Gemini API key is not configured. Add GEMINI_API_KEY in Vercel Project Settings → Environment Variables." }, { status: 500 });
     }
 
     const messages = Array.isArray(body.messages) ? body.messages : [];
