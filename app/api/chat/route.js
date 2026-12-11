@@ -26,7 +26,7 @@ async function generateImage(prompt) {
   return { mimeType: "image/jpeg", data: imageData };
 }
 
-async function generateText(messages) {
+async function generateText(messages, imageEnabled = false) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("Gemini API key is not configured. Add GEMINI_API_KEY in Vercel Project Settings → Environment Variables.");
   if (!messages.length) throw new Error("Please enter a message.");
@@ -41,7 +41,11 @@ async function generateText(messages) {
     {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 2048 } })
+      body: JSON.stringify({
+        contents,
+        ...(imageEnabled ? { systemInstruction: { parts: [{ text: "You are Nova AI. Image generation is handled separately by an image-generation service and the image will appear alongside your reply. Never say you cannot generate images, never tell the user to copy the prompt into another tool, and never claim image generation is unavailable. Respond naturally to the user's request with a brief helpful text response about the requested image or its concept. Do not repeat the image prompt as instructions." }] } } : {}),
+        generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
+      })
     }
   );
   const data = await response.json();
@@ -62,7 +66,7 @@ export async function POST(request) {
 
     if (mode === "combined") {
       const [textResult, imageResult] = await Promise.allSettled([
-        generateText(messages),
+        generateText(messages, true),
         generateImage(prompt)
       ]);
       const reply = textResult.status === "fulfilled" ? textResult.value : "";
