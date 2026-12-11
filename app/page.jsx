@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowUp, ChevronDown, Download, Image as ImageIcon, Menu, MessageSquarePlus, MoreHorizontal,
+  ArrowUp, ChevronDown, Download, Menu, MessageSquarePlus, MoreHorizontal,
   PanelLeftClose, Plus, Search, Settings, Sparkles, Trash2, X, Zap
 } from "lucide-react";
 
@@ -18,7 +18,6 @@ export default function Home() {
   const [activeId, setActiveId] = useState(null);
   const [prompt, setPrompt] = useState("");
   const [loading, setLoading] = useState(false);
-  const [imageMode, setImageMode] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [model, setModel] = useState("Gemini 2.5 Flash");
@@ -80,7 +79,7 @@ export default function Home() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages, model, mode: imageMode ? "combined" : "chat", prompt: text })
+        body: JSON.stringify({ messages: nextMessages, model, mode: "auto", prompt: text })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Something went wrong. Please try again.");
@@ -191,12 +190,11 @@ export default function Home() {
           <form className="composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
             <textarea ref={inputRef} value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } }} placeholder="Message Nova AI..." rows={1} />
             <div className="composer-actions">
-              <button type="button" className={`image-mode-btn ${imageMode ? "image-mode-active" : ""}`} onClick={() => setImageMode((value) => !value)} title="Also generate an image with your text response" aria-pressed={imageMode}><ImageIcon size={17} /><span>{imageMode ? "Image + text on" : "Also create image"}</span></button>
               <span className="composer-hint">Enter to send · Shift + Enter for new line</span>
               <button className="send-btn" type="submit" disabled={!prompt.trim() || loading} aria-label="Send message"><ArrowUp size={19} /></button>
             </div>
           </form>
-          <p className="disclaimer">{imageMode ? "Text replies and image generation are both enabled for each message." : "Text chat is ready. Turn on image generation to get a text reply and an image together."}</p>
+          <p className="disclaimer">"Nova AI can answer questions and create images whenever you ask."</p>
         </div>
       </section>
 
